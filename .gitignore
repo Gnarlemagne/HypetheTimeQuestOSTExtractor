@@ -3,3 +3,7 @@
 **.dll
 **.a
 game_files/
+
+# Derived from the game files; regenerate with the scripts beside them
+lab/**/*.wav
+lab/apm_decoding/dll_investigation/decomp/

@@ -79,6 +79,16 @@ roughly twice the byte count, for stereo roughly equal to it.
 - The decoded audio comes out through a callback the DLL hands to the host when it asks
   for a sound buffer. The host calls it to pull samples.
 - tonictac treats the result as 16-bit PCM and puts a plain WAV header in front of it.
+
+**The DLL's output format** (verified; see `mono_comparison/COMPARISON.md`)
+
+- The DLL is a mixer. Its output is always 16-bit stereo at 22050 Hz, whatever the
+  source file is. Those three values are hardcoded in its startup code.
+- A mono source comes back as two channels carrying the same signal, each scaled by the
+  volume and pan the host passes in. The output is therefore not the raw decoder
+  output.
+- A source at another sample rate (one `.apm` is 44100 Hz) appears to be resampled to
+  22050 Hz. Not yet traced.
 - The exported functions are listed in `tonictac_lib/APMmxBVR.def`.
 
 **Candidates for minimal cases in Part 2**

@@ -26,6 +26,19 @@
 #define SAMPLE_ADPCM1 4
 #define SAMPLE_ADPCM2 5
 
+/*
+	The ADPCM DLL mixes everything it decodes into one fixed output format:
+	16-bit stereo. A mono source still comes back as two channels, so the WAV
+	header has to say 2 whatever the source file's channel count is.
+	Define TONICTAC_LEGACY_APM_CHANNELS to get the old behaviour (channel count
+	taken from the source), which writes mono files that play at half speed.
+*/
+#ifdef TONICTAC_LEGACY_APM_CHANNELS
+#define APM_OUT_CHANNELS(entry) ((entry).Channels)
+#else
+#define APM_OUT_CHANNELS(entry) 2
+#endif
+
 #pragma pack(push, 1)
 
 /* should be enough - it's always around 36893 samples */
@@ -561,7 +574,7 @@ int ExtractBank(char* filename)
 				if (data_buffer)
 				{
 					memset(data_buffer, 0, data_length);
-					InitWaveHeader((wav_head*)data_buffer, data_length - sizeof(wav_head), bank_entry.SoundHz, bank_entry.Channels, bank_entry.BitsPSam);
+					InitWaveHeader((wav_head*)data_buffer, data_length - sizeof(wav_head), bank_entry.SoundHz, APM_OUT_CHANNELS(bank_entry), bank_entry.BitsPSam);
 					DecodeADPCM(&bank_entry, &data_buffer[sizeof(wav_head)], num_samples, (bank_entry.FileAbsoluteOffset ? 0 : bh.offslist[0]), merge_count);
 					bank_entry.DataSize = data_length - sizeof(wav_head);
 				}
@@ -767,7 +780,7 @@ int ExtractADPCM(char* filename)
 	if (p)
 	{
 		memset(p, 0, sz);
-		InitWaveHeader((wav_head*)p, sz - sizeof(wav_head), bank_entry.SoundHz, bank_entry.Channels, bank_entry.BitsPSam);
+			InitWaveHeader((wav_head*)p, sz - sizeof(wav_head), bank_entry.SoundHz, APM_OUT_CHANNELS(bank_entry), bank_entry.BitsPSam);
 		DecodeADPCM(&bank_entry, &p[sizeof(wav_head)], bank_entry.LoopTill / 4, 0, 0);
 		FlGlue(s, p, sz, 1);
 		_SND_fn_vFreeSnd(p);
